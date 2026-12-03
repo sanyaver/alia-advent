@@ -91,6 +91,7 @@
   .content .card { display: flex; gap: 2vmin; background: #fff; padding: 2vmin; text-align: left; max-height: 42vh; overflow: auto; box-sizing: border-box; width: 100%; }
   .content .card img { max-width: 30%; max-height: 30vh; object-fit: cover; }
   .content .card .title { font-size: 4vmin; }
+  .content .card .stars { font-size: 3vmin; color: #00a000; margin-top: 0.5vmin; }
   .content .card p { font-weight: normal; font-size: 2.5vmin; margin: 1vmin 0 0; }
 </style>
 </head>
@@ -292,7 +293,27 @@
       return;
     }
 
-    if (!g.url) { el.textContent = '(coming soon)'; return; }
+    if (!g.url && g.type !== 'movie') { el.textContent = '(coming soon)'; return; }
+
+    if (g.type === 'movie') {
+      const card = document.createElement('div');
+      card.className = 'card movie';
+      if (g.poster) { const img = document.createElement('img'); img.src = g.poster; card.appendChild(img); }
+      const info = document.createElement('div');
+      const t = document.createElement('div');
+      t.className = 'title';
+      t.textContent = g.title + (g.year ? ' (' + g.year + ')' : '');
+      const s = document.createElement('div');
+      s.className = 'stars';
+      s.textContent = g.stars ? '★'.repeat(Math.floor(g.stars)) + (g.stars % 1 ? '½' : '') : '';
+      const p = document.createElement('p');
+      p.textContent = g.review || '';
+      info.append(t, s, p);
+      card.appendChild(info);
+      el.appendChild(card);
+      if (g.url) el.appendChild(button(g.url, 'see on letterboxd'));
+      return;
+    }
 
     if (g.type === 'wikipedia') {
       const title = decodeURIComponent(g.url.split('/wiki/')[1] || '');

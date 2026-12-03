@@ -7,6 +7,7 @@
 //               shows them as a grid, click one to see it big, each can be downloaded
 //   crossword -> playable mini crossword in the popup
 //   wordle   -> playable wordle in the popup
+//   movie    -> poster and title with one or more letterboxd reviews side by side
 //   link     -> a card with an optional preview image (image: 'photos/x.jpg')
 const gifts = {
   11: { name: 'stickers' },
@@ -26,7 +27,15 @@ const gifts = {
   19: { name: 'monchichi' },
   20: { name: 'custom wordle', type: 'wordle', word: 'HEART' }, // TEST word — replace with the real one (5 letters)
   21: { name: 'photo booth frame' },
-  22: { name: 'music video', type: 'youtube', url: 'https://www.youtube.com/watch?v=O_9uJwF1410' },
+  22: {
+    name: 'movie reviews', type: 'movie',
+    title: 'Bottoms', year: 2023,
+    poster: 'photos/bottoms-poster.jpg',
+    reviews: [
+      { who: 'cinemalia', stars: 5, text: 'hot sexy', url: 'https://letterboxd.com/cinemalia/film/bottoms/' },
+      { who: 'sanyav', stars: 0, text: '(paste your review text and stars here)', url: 'https://letterboxd.com/sanyav/film/bottoms/1/' },
+    ],
+  },
   23: { name: 'mini photo album', type: 'photos', images: ['photos/test-1.svg', 'photos/test-2.svg', 'photos/test-3.svg', 'photos/test-4.svg', 'photos/test-5.svg'] }, // TEST photos — swap for real ones
   24: { name: 'love letter' },
   25: { name: 'book' },

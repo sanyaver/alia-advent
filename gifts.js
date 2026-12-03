@@ -13,15 +13,15 @@
 //   link     -> a card with an optional preview image (image: 'photos/x.jpg')
 const gifts = {
   11: { name: 'stickers' },
-  12: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Jack_Baker_and_Michael_McConnell', image: 'photos/baker-mcconnell.png' },
-  13: { name: 'vanilla chai scone' },
-  14: {
+  12: {
     name: 'custom mini crossword', type: 'crossword',
     // TEST puzzle — replace with the real one. Rows of letters, # = black square.
     grid: ['CATS', 'AREA', 'REAL', 'TALE'],
     across: { 1: 'Purring pets', 5: 'Square footage', 6: 'Genuine', 7: 'Story' },
     down: { 1: 'Shopping wagon', 2: 'Region', 3: 'Blue-green', 4: 'Discount event' },
   },
+  13: { name: 'vanilla chai scone' },
+  14: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Jack_Baker_and_Michael_McConnell', image: 'photos/baker-mcconnell.png' },
   15: { name: 'smiski ornament' },
   16: { name: 'spotify mini playlist', type: 'spotify', url: 'https://open.spotify.com/playlist/0dFBUoKB2tDLUXprn94zXy?si=ba07984b79994ef1' },
   17: { name: 'candle' },

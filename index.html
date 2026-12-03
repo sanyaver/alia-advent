@@ -66,14 +66,21 @@
   .content iframe { width: 100%; height: 42vh; border: 0; background: transparent; }
   .status { min-height: 4vmin; font-size: 3.5vmin; }
   .xw { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vmin; align-items: flex-start; max-width: 100%; }
-  .xw-grid { display: grid; gap: 2px; background: #000; border: 2px solid #000; width: min(100%, calc(var(--cols) * 7vmin)); }
-  .xw-cell { position: relative; background: #fff; aspect-ratio: 1; }
-  .xw-cell.black { background: #000; }
-  .xw-cell span { position: absolute; top: 2px; left: 4px; font-size: 1.8vmin; }
-  .xw-cell input { width: 100%; height: 100%; border: 0; padding: 0; text-align: center; font: inherit; font-size: 5vmin; text-transform: uppercase; background: transparent; box-sizing: border-box; }
-  .xw-cell input:focus { outline: none; background: #ffe680; }
-  .xw-clues { display: flex; flex-direction: column; gap: 2vmin; text-align: left; font-size: 2.4vmin; font-weight: normal; }
-  .xw-clues .hd { font-weight: bold; text-transform: uppercase; margin-bottom: 0.5vmin; }
+  .xw-left { display: flex; flex-direction: column; gap: 1.5vmin; align-items: stretch; }
+  .xw-bar { background: #dcefff; padding: 1.2vmin 1.6vmin; font-size: 2.4vmin; font-weight: normal; text-align: left; min-height: 3vmin; }
+  .xw-grid { display: grid; gap: 1px; background: #000; border: 2px solid #000; width: min(80vw, calc(var(--cols) * 8vmin)); user-select: none; }
+  .xw-cell { position: relative; background: #fff; aspect-ratio: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .xw-cell.black { background: #000; cursor: default; }
+  .xw-cell.word { background: #a7d8ff; }
+  .xw-cell.cur { background: #ffda00; }
+  .xw-grid.solved .xw-cell:not(.black) { background: #fff; }
+  .xw-cell span { position: absolute; top: 2px; left: 4px; font-size: 1.6vmin; font-weight: normal; }
+  .xw-cell b { font-size: 4.5vmin; }
+  .xw-hidden { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .xw-clues { display: flex; flex-direction: column; gap: 2vmin; text-align: left; font-size: 2.2vmin; font-weight: normal; max-width: 34vmin; }
+  .xw-clues .hd { font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-bottom: 0.5vmin; }
+  .xw-clues .clue { padding: 0.4vmin 0.8vmin; cursor: pointer; }
+  .xw-clues .clue.on { background: #a7d8ff; }
   .wd-grid { display: grid; gap: 0.8vmin; width: 28vmin; }
   .wd-tile { aspect-ratio: 1; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 3.5vmin; }
   .yes { background: #4FB477 !important; color: #fff; }
@@ -154,76 +161,137 @@
 
   let activeWordle = null;
 
+  // NYT-mini style crossword: no visible inputs, one hidden input catches typing
   function renderCrossword(g, el) {
-    const rows = g.grid.length, cols = g.grid[0].length;
-    const num = {}; let n = 0;
+    const G = g.grid, rows = G.length, cols = G[0].length;
+    const open = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && G[r][c] !== '#';
+    const num = {}, words = [];
+    let n = 0;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      if (g.grid[r][c] === '#') continue;
-      const startA = (c === 0 || g.grid[r][c-1] === '#') && c + 1 < cols && g.grid[r][c+1] !== '#';
-      const startD = (r === 0 || g.grid[r-1][c] === '#') && r + 1 < rows && g.grid[r+1][c] !== '#';
-      if (startA || startD) num[r + ',' + c] = ++n;
+      if (!open(r, c)) continue;
+      const a = !open(r, c - 1) && open(r, c + 1) && open(r, c + 2);
+      const d = !open(r - 1, c) && open(r + 1, c) && open(r + 2, c);
+      if (a || d) num[r + ',' + c] = ++n;
+      if (a) { const cs = []; for (let k = c; open(r, k); k++) cs.push([r, k]); words.push({ dir: 'a', n, cells: cs, clue: (g.across || {})[n] || '' }); }
+      if (d) { const cs = []; for (let k = r; open(k, c); k++) cs.push([k, c]); words.push({ dir: 'd', n, cells: cs, clue: (g.down || {})[n] || '' }); }
     }
-    let dir = 'a';
-    const wrap = document.createElement('div');
-    wrap.className = 'xw';
-    const board = document.createElement('div');
-    board.className = 'xw-grid';
+    const order = [...words.filter(w => w.dir === 'a'), ...words.filter(w => w.dir === 'd')];
+    const wordAt = (r, c, dir) => words.find(w => w.dir === dir && w.cells.some(([a, b]) => a === r && b === c));
+    const val = {};
+    let cur = null, dir = 'a', done = false;
+
+    const wrap = document.createElement('div'); wrap.className = 'xw';
+    const left = document.createElement('div'); left.className = 'xw-left';
+    const bar = document.createElement('div'); bar.className = 'xw-bar';
+    const board = document.createElement('div'); board.className = 'xw-grid';
     board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
     board.style.setProperty('--cols', cols);
-    const cells = [];
-    const status = document.createElement('div');
-    status.className = 'status';
-    const at = (r, c) => cells[r] && cells[r][c];
-    function check() {
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const i = at(r, c);
-        if (i && i.value.toUpperCase() !== g.grid[r][c].toUpperCase()) { status.textContent = ''; return; }
+    const hidden = document.createElement('input');
+    hidden.className = 'xw-hidden'; hidden.autocomplete = 'off'; hidden.autocapitalize = 'characters'; hidden.setAttribute('autocorrect', 'off'); hidden.spellcheck = false;
+    const status = document.createElement('div'); status.className = 'status';
+    const cellEl = {};
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const d = document.createElement('div');
+      d.className = 'xw-cell' + (open(r, c) ? '' : ' black');
+      if (open(r, c)) {
+        if (num[r + ',' + c]) { const s = document.createElement('span'); s.textContent = num[r + ',' + c]; d.appendChild(s); }
+        const L = document.createElement('b'); d.appendChild(L);
+        d.onclick = () => { if (cur && cur[0] === r && cur[1] === c) toggle(); else { cur = [r, c]; if (!wordAt(r, c, dir)) toggle(); } paint(); hidden.focus(); };
+        cellEl[r + ',' + c] = d;
       }
-      status.textContent = 'solved!';
+      board.appendChild(d);
     }
-    function step(r, c, d) {
-      do { if (dir === 'a') c += d; else r += d; } while (r >= 0 && c >= 0 && r < rows && c < cols && !at(r, c));
-      const i = at(r, c); if (i) i.focus();
-    }
-    for (let r = 0; r < rows; r++) {
-      cells[r] = [];
-      for (let c = 0; c < cols; c++) {
-        const cell = document.createElement('div');
-        cell.className = 'xw-cell';
-        if (g.grid[r][c] === '#') { cell.classList.add('black'); board.appendChild(cell); continue; }
-        if (num[r + ',' + c]) { const s = document.createElement('span'); s.textContent = num[r + ',' + c]; cell.appendChild(s); }
-        const inp = document.createElement('input');
-        inp.maxLength = 1;
-        inp.autocomplete = 'off';
-        inp.addEventListener('click', () => { if (document.activeElement === inp) dir = dir === 'a' ? 'd' : 'a'; });
-        inp.addEventListener('keydown', e => {
-          if (e.key === 'Backspace' && !inp.value) { e.preventDefault(); step(r, c, -1); }
-          else if (e.key === 'ArrowRight') { dir = 'a'; step(r, c, 1); }
-          else if (e.key === 'ArrowLeft') { dir = 'a'; step(r, c, -1); }
-          else if (e.key === 'ArrowDown') { dir = 'd'; step(r, c, 1); }
-          else if (e.key === 'ArrowUp') { dir = 'd'; step(r, c, -1); }
-        });
-        inp.addEventListener('input', () => {
-          inp.value = inp.value.slice(-1).toUpperCase();
-          if (inp.value) step(r, c, 1);
-          check();
-        });
-        cells[r][c] = inp;
-        cell.appendChild(inp);
-        board.appendChild(cell);
-      }
-    }
-    const clues = document.createElement('div');
-    clues.className = 'xw-clues';
-    [['across', g.across], ['down', g.down]].forEach(([label, list]) => {
+    const clues = document.createElement('div'); clues.className = 'xw-clues';
+    const clueEl = new Map();
+    [['across', 'a'], ['down', 'd']].forEach(([label, k]) => {
       const col = document.createElement('div');
-      const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = label;
-      col.appendChild(hd);
-      Object.entries(list).forEach(([k, v]) => { const p = document.createElement('div'); p.textContent = k + '. ' + v; col.appendChild(p); });
+      const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = label; col.appendChild(hd);
+      words.filter(w => w.dir === k).forEach(w => {
+        const p = document.createElement('div'); p.className = 'clue';
+        p.innerHTML = `<b>${w.n}</b> `; p.append(w.clue);
+        p.onclick = () => { dir = w.dir; cur = firstEmpty(w) || w.cells[0]; paint(); hidden.focus(); };
+        clueEl.set(w, p); col.appendChild(p);
+      });
       clues.appendChild(col);
     });
-    wrap.append(board, clues);
+
+    function toggle() { const o = dir === 'a' ? 'd' : 'a'; if (wordAt(cur[0], cur[1], o)) dir = o; }
+    function firstEmpty(w) { return w.cells.find(([r, c]) => !val[r + ',' + c]); }
+    function paint() {
+      const w = cur && wordAt(cur[0], cur[1], dir);
+      for (const k in cellEl) {
+        const [r, c] = k.split(',').map(Number);
+        const el = cellEl[k];
+        el.querySelector('b').textContent = val[k] || '';
+        el.classList.toggle('cur', !!cur && cur[0] === r && cur[1] === c);
+        el.classList.toggle('word', !!w && w.cells.some(([a, b]) => a === r && b === c));
+      }
+      clueEl.forEach((p, ww) => p.classList.toggle('on', ww === w));
+      bar.innerHTML = w ? `<b>${w.n}${w.dir === 'a' ? 'A' : 'D'}</b> ` : '';
+      if (w) bar.append(w.clue);
+    }
+    function nextWord(step) {
+      const w = wordAt(cur[0], cur[1], dir);
+      let i = order.indexOf(w);
+      for (let t = 0; t < order.length; t++) {
+        i = (i + step + order.length) % order.length;
+        const nw = order[i];
+        if (firstEmpty(nw) || t === order.length - 1 || done) { dir = nw.dir; cur = firstEmpty(nw) || nw.cells[0]; return; }
+      }
+    }
+    function advance() {
+      const w = wordAt(cur[0], cur[1], dir);
+      const i = w.cells.findIndex(([r, c]) => r === cur[0] && c === cur[1]);
+      const rest = w.cells.slice(i + 1).find(([r, c]) => !val[r + ',' + c]);
+      if (rest) cur = rest;
+      else if (w.cells.some(([r, c]) => !val[r + ',' + c])) cur = firstEmpty(w);
+      else nextWord(1);
+    }
+    function check() {
+      const all = Object.keys(cellEl);
+      if (all.some(k => !val[k])) { status.textContent = ''; return; }
+      const right = all.every(k => { const [r, c] = k.split(',').map(Number); return val[k] === G[r][c].toUpperCase(); });
+      status.textContent = right ? 'you solved it!' : 'not quite, keep trying';
+      if (right) { done = true; board.classList.add('solved'); }
+    }
+    function move(dr, dc) {
+      const want = dr ? 'd' : 'a';
+      if (dir !== want && wordAt(cur[0], cur[1], want)) { dir = want; return; }
+      let r = cur[0] + dr, c = cur[1] + dc;
+      while (r >= 0 && c >= 0 && r < rows && c < cols) { if (open(r, c)) { cur = [r, c]; if (!wordAt(r, c, dir)) toggle(); return; } r += dr; c += dc; }
+    }
+    hidden.addEventListener('keydown', e => {
+      if (!cur || e.metaKey || e.ctrlKey) return;
+      const k = cur[0] + ',' + cur[1];
+      if (/^[a-z]$/i.test(e.key)) {
+        if (done) return;
+        val[k] = e.key.toUpperCase(); advance(); check();
+      } else if (e.key === 'Backspace') {
+        if (done) return;
+        if (val[k]) delete val[k];
+        else {
+          const w = wordAt(cur[0], cur[1], dir);
+          const i = w.cells.findIndex(([r, c]) => r === cur[0] && c === cur[1]);
+          if (i > 0) { cur = w.cells[i - 1]; delete val[cur[0] + ',' + cur[1]]; }
+        }
+        check();
+      } else if (e.key === 'Enter' || e.key === 'Tab') nextWord(e.shiftKey ? -1 : 1);
+      else if (e.key === ' ') toggle();
+      else if (e.key === 'ArrowRight') move(0, 1);
+      else if (e.key === 'ArrowLeft') move(0, -1);
+      else if (e.key === 'ArrowDown') move(1, 0);
+      else if (e.key === 'ArrowUp') move(-1, 0);
+      else return;
+      e.preventDefault(); paint();
+    });
+    hidden.addEventListener('input', () => { hidden.value = ''; });
+
+    cur = order[0].cells[0]; dir = order[0].dir;
+    left.append(bar, board, hidden);
+    wrap.append(left, clues);
     el.append(wrap, status);
+    paint();
+    setTimeout(() => hidden.focus(), 0);
   }
 
   function renderWordle(g, el) {

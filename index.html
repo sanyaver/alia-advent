@@ -29,6 +29,8 @@
     font-size: 10vmin;
     cursor: pointer;
   }
+  .box.today { flex-direction: column; }
+  .box.today::before { content: 'today'; font-size: 3vmin; }
   .overlay {
     display: none;
     position: fixed;
@@ -362,6 +364,14 @@
     activeWordle = null;
   }
   const popup = document.getElementById('popup');
+  // label today's box (December 11–25)
+  const now = new Date();
+  if (now.getMonth() === 11) {
+    document.querySelectorAll('.box').forEach(box => {
+      if (box.textContent === String(now.getDate())) box.classList.add('today');
+    });
+  }
+
   const views = {};
   document.querySelectorAll('.box').forEach(box => {
     box.addEventListener('click', () => {

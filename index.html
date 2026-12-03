@@ -352,9 +352,9 @@
           if (m) { heading = section; text = m[1].replace(/\n==+ *([^=]+?) *==+\n/g, '\n$1\n'); }
           else text = text.split('\n==')[0];
           card.innerHTML = '';
-          if (pg.thumbnail) {
+          if (g.image || pg.thumbnail) {
             const img = document.createElement('img');
-            img.src = pg.thumbnail.source;
+            img.src = g.image || pg.thumbnail.source;
             card.appendChild(img);
           }
           const info = document.createElement('div');

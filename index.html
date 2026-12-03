@@ -92,7 +92,7 @@
   .content .card img { max-width: 30%; max-height: 30vh; object-fit: cover; }
   .content .card .title { font-size: 4vmin; }
   .content .card .stars { color: #00a000; }
-  .content .card .heart { color: #F26A2E; }
+  .content .card .heart svg { width: 0.85em; height: 0.85em; fill: #FF8000; vertical-align: -0.05em; margin-left: 0.2em; }
   .content .card .review { display: block; color: #000; text-decoration: none; border-top: 1px solid #ddd; margin-top: 1.5vmin; padding-top: 1.5vmin; }
   .content .card .review .who { font-size: 2.6vmin; }
   .content .card p { font-weight: normal; font-size: 2.5vmin; margin: 1vmin 0 0; }
@@ -316,7 +316,12 @@
         const stars = r.stars ? ' ' + '★'.repeat(Math.floor(r.stars)) + (r.stars % 1 ? '½' : '') : '';
         who.innerHTML = '';
         who.append(r.who, Object.assign(document.createElement('span'), { className: 'stars', textContent: stars }));
-        if (r.liked) who.append(Object.assign(document.createElement('span'), { className: 'heart', textContent: ' ♥' }));
+        if (r.liked) {
+          const heart = document.createElement('span');
+          heart.className = 'heart';
+          heart.innerHTML = '<svg viewBox="0 0 16 16"><path d="M8 14.5S1.5 10.4 1.5 5.8C1.5 3.7 3.1 2 5.1 2c1.2 0 2.3.6 2.9 1.6C8.6 2.6 9.7 2 10.9 2c2 0 3.6 1.7 3.6 3.8 0 4.6-6.5 8.7-6.5 8.7z"/></svg>';
+          who.append(heart);
+        }
         const p = document.createElement('p');
         p.textContent = r.text;
         rv.append(who, p);

@@ -25,7 +25,7 @@ const gifts = {
   15: { name: 'smiski ornament' },
   16: { name: 'spotify mini playlist', type: 'spotify', url: 'https://open.spotify.com/playlist/0dFBUoKB2tDLUXprn94zXy?si=ba07984b79994ef1' },
   17: { name: 'candle' },
-  18: { name: 'youtube video', type: 'youtube', url: 'https://www.youtube.com/watch?v=O_9uJwF1410' }, // TEST link
+  18: { name: 'music video', type: 'youtube', url: 'https://www.youtube.com/watch?v=nLkmfL6IVQs' },
   19: { name: 'monchichi' },
   20: { name: 'custom wordle', type: 'wordle', word: 'HEART' }, // TEST word — replace with the real one (5 letters)
   21: { name: 'photo booth frame' },

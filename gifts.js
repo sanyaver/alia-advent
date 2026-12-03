@@ -32,8 +32,8 @@ const gifts = {
     title: 'Bottoms', year: 2023,
     poster: 'photos/bottoms-poster.jpg',
     reviews: [
-      { who: 'cinemalia', stars: 5, text: 'hot sexy', url: 'https://letterboxd.com/cinemalia/film/bottoms/' },
-      { who: 'sanyav', stars: 0, text: '(paste your review text and stars here)', url: 'https://letterboxd.com/sanyav/film/bottoms/1/' },
+      { who: 'cinemalia', stars: 5, liked: true, text: 'hot sexy', url: 'https://letterboxd.com/cinemalia/film/bottoms/' },
+      { who: 'sanyav', stars: 5, liked: true, text: 'gay sex can change the world!', url: 'https://letterboxd.com/sanyav/film/bottoms/1/' },
     ],
   },
   23: { name: 'mini photo album', type: 'photos', images: ['photos/test-1.svg', 'photos/test-2.svg', 'photos/test-3.svg', 'photos/test-4.svg', 'photos/test-5.svg'] }, // TEST photos — swap for real ones

@@ -92,6 +92,7 @@
   .content .card img { max-width: 30%; max-height: 30vh; object-fit: cover; }
   .content .card .title { font-size: 4vmin; }
   .content .card .stars { color: #00a000; }
+  .content .card .heart { color: #F26A2E; }
   .content .card .review { display: block; color: #000; text-decoration: none; border-top: 1px solid #ddd; margin-top: 1.5vmin; padding-top: 1.5vmin; }
   .content .card .review .who { font-size: 2.6vmin; }
   .content .card p { font-weight: normal; font-size: 2.5vmin; margin: 1vmin 0 0; }
@@ -315,6 +316,7 @@
         const stars = r.stars ? ' ' + '★'.repeat(Math.floor(r.stars)) + (r.stars % 1 ? '½' : '') : '';
         who.innerHTML = '';
         who.append(r.who, Object.assign(document.createElement('span'), { className: 'stars', textContent: stars }));
+        if (r.liked) who.append(Object.assign(document.createElement('span'), { className: 'heart', textContent: ' ♥' }));
         const p = document.createElement('p');
         p.textContent = r.text;
         rv.append(who, p);

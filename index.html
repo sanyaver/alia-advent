@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advent</title>
+<style>
+  body {
+    margin: 0;
+    background: #000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+    height: 100vh;
+    box-sizing: border-box;
+  }
+  .box {
+    background: #000;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10vmin;
+    cursor: pointer;
+  }
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .overlay.open { display: flex; }
+  .popup {
+    width: 80vw;
+    height: 80vh;
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2vmin;
+    cursor: default;
+    box-sizing: border-box;
+    padding: 4vmin;
+    overflow: auto;
+    justify-content: safe center;
+  }
+  .popup.rich { gap: 1.5vmin; }
+  .popup.rich .num { font-size: 8vmin; }
+  .popup.rich .msg { font-size: 4vmin; }
+  .popup .num { font-size: 14vmin; }
+  .popup .msg { font-size: 6vmin; }
+  .content { display: flex; flex-direction: column; align-items: center; gap: 2vmin; font-size: 3vmin; width: 100%; max-width: 900px; min-width: 0; }
+  .content iframe { width: 100%; height: 42vh; border: 0; background: transparent; }
+  .status { min-height: 4vmin; font-size: 3.5vmin; }
+  .xw { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vmin; align-items: flex-start; max-width: 100%; }
+  .xw-grid { display: grid; gap: 2px; background: #000; border: 2px solid #000; width: 36vmin; }
+  .xw-cell { position: relative; background: #fff; aspect-ratio: 1; }
+  .xw-cell.black { background: #000; }
+  .xw-cell span { position: absolute; top: 2px; left: 4px; font-size: 1.8vmin; }
+  .xw-cell input { width: 100%; height: 100%; border: 0; padding: 0; text-align: center; font: inherit; font-size: 5vmin; text-transform: uppercase; background: transparent; box-sizing: border-box; }
+  .xw-cell input:focus { outline: none; background: #ffe680; }
+  .xw-clues { display: flex; flex-direction: column; gap: 2vmin; text-align: left; font-size: 2.4vmin; font-weight: normal; }
+  .xw-clues .hd { font-weight: bold; text-transform: uppercase; margin-bottom: 0.5vmin; }
+  .wd-grid { display: grid; gap: 0.8vmin; width: 28vmin; }
+  .wd-tile { aspect-ratio: 1; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 3.5vmin; }
+  .yes { background: #4FB477 !important; color: #fff; }
+  .near { background: #F2B825 !important; color: #fff; }
+  .no { background: #888 !important; color: #fff; }
+  .wd-kb { max-width: 100%; display: flex; flex-direction: column; gap: 0.6vmin; align-items: center; }
+  .wd-kb div { display: flex; gap: 0.6vmin; }
+  .wd-kb button { font: inherit; font-size: 1.8vmin; min-width: 3.6vmin; padding: 1vmin 0.6vmin; border: 0; background: #fff; cursor: pointer; }
+  .spotify-card { display: flex; flex-direction: column; align-items: center; gap: 2vmin; font-size: 4vmin; text-align: center; }
+  .spotify-card img { height: 38vh; max-width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .content .btn { color: #000; background: #fff; padding: 1.5vmin 3vmin; text-decoration: none; }
+  .content .big { max-width: 100%; max-height: 32vh; object-fit: contain; }
+  .content .strip { display: flex; gap: 1vmin; overflow-x: auto; max-width: 100%; }
+  .content .strip img { height: 8vh; cursor: pointer; }
+  .content .card { display: flex; gap: 2vmin; background: #fff; padding: 2vmin; text-align: left; max-height: 42vh; overflow: auto; box-sizing: border-box; width: 100%; }
+  .content .card img { max-width: 30%; max-height: 30vh; object-fit: cover; }
+  .content .card .title { font-size: 4vmin; }
+  .content .card p { font-weight: normal; font-size: 2.5vmin; margin: 1vmin 0 0; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="box" style="background:#F4B8C0">11</div>
+  <div class="box" style="background:#F2B825">12</div>
+  <div class="box" style="background:#BFE0F0">13</div>
+  <div class="box" style="background:#F26A2E">14</div>
+  <div class="box" style="background:#9ED9CF">15</div>
+  <div class="box" style="background:#E9F04A">16</div>
+  <div class="box" style="background:#E2D4F7">17</div>
+  <div class="box" style="background:#F295E5">18</div>
+  <div class="box" style="background:#6FA8DC">19</div>
+  <div class="box" style="background:#F4B8C0">20</div>
+  <div class="box" style="background:#F26A2E">21</div>
+  <div class="box" style="background:#9ED9CF">22</div>
+  <div class="box" style="background:#F2B825">23</div>
+  <div class="box" style="background:#E2D4F7">24</div>
+  <div class="box" style="background:#4FB477">25</div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="popup" id="popup">
+    <div class="num" id="num"></div>
+    <div class="msg" id="msg"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<script src="gifts.js"></script>
+<script>
+
+  function spotifyEmbed(url) {
+    const m = url.match(/open\.spotify\.com\/(playlist|album|track)\/([A-Za-z0-9]+)/);
+    return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null;
+  }
+  function youtubeEmbed(url) {
+    const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+  }
+  function button(href, text, download) {
+    const a = document.createElement('a');
+    a.className = 'btn';
+    a.href = href;
+    a.textContent = text;
+    if (download) a.download = '';
+    else { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+
+  let activeWordle = null;
+
+  function renderCrossword(g, el) {
+    const rows = g.grid.length, cols = g.grid[0].length;
+    const num = {}; let n = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (g.grid[r][c] === '#') continue;
+      const startA = (c === 0 || g.grid[r][c-1] === '#') && c + 1 < cols && g.grid[r][c+1] !== '#';
+      const startD = (r === 0 || g.grid[r-1][c] === '#') && r + 1 < rows && g.grid[r+1][c] !== '#';
+      if (startA || startD) num[r + ',' + c] = ++n;
+    }
+    let dir = 'a';
+    const wrap = document.createElement('div');
+    wrap.className = 'xw';
+    const board = document.createElement('div');
+    board.className = 'xw-grid';
+    board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    const cells = [];
+    const status = document.createElement('div');
+    status.className = 'status';
+    const at = (r, c) => cells[r] && cells[r][c];
+    function check() {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const i = at(r, c);
+        if (i && i.value.toUpperCase() !== g.grid[r][c].toUpperCase()) { status.textContent = ''; return; }
+      }
+      status.textContent = 'solved!';
+    }
+    function step(r, c, d) {
+      do { if (dir === 'a') c += d; else r += d; } while (r >= 0 && c >= 0 && r < rows && c < cols && !at(r, c));
+      const i = at(r, c); if (i) i.focus();
+    }
+    for (let r = 0; r < rows; r++) {
+      cells[r] = [];
+      for (let c = 0; c < cols; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'xw-cell';
+        if (g.grid[r][c] === '#') { cell.classList.add('black'); board.appendChild(cell); continue; }
+        if (num[r + ',' + c]) { const s = document.createElement('span'); s.textContent = num[r + ',' + c]; cell.appendChild(s); }
+        const inp = document.createElement('input');
+        inp.maxLength = 1;
+        inp.autocomplete = 'off';
+        inp.addEventListener('click', () => { if (document.activeElement === inp) dir = dir === 'a' ? 'd' : 'a'; });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Backspace' && !inp.value) { e.preventDefault(); step(r, c, -1); }
+          else if (e.key === 'ArrowRight') { dir = 'a'; step(r, c, 1); }
+          else if (e.key === 'ArrowLeft') { dir = 'a'; step(r, c, -1); }
+          else if (e.key === 'ArrowDown') { dir = 'd'; step(r, c, 1); }
+          else if (e.key === 'ArrowUp') { dir = 'd'; step(r, c, -1); }
+        });
+        inp.addEventListener('input', () => {
+          inp.value = inp.value.slice(-1).toUpperCase();
+          if (inp.value) step(r, c, 1);
+          check();
+        });
+        cells[r][c] = inp;
+        cell.appendChild(inp);
+        board.appendChild(cell);
+      }
+    }
+    const clues = document.createElement('div');
+    clues.className = 'xw-clues';
+    [['across', g.across], ['down', g.down]].forEach(([label, list]) => {
+      const col = document.createElement('div');
+      const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = label;
+      col.appendChild(hd);
+      Object.entries(list).forEach(([k, v]) => { const p = document.createElement('div'); p.textContent = k + '. ' + v; col.appendChild(p); });
+      clues.appendChild(col);
+    });
+    wrap.append(board, clues);
+    el.append(wrap, status);
+  }
+
+  function renderWordle(g, el) {
+    const word = g.word.toUpperCase(), len = word.length, tries = 6;
+    let row = 0, cur = '', done = false;
+    const board = document.createElement('div');
+    board.className = 'wd-grid';
+    board.style.gridTemplateColumns = `repeat(${len}, 1fr)`;
+    const tiles = [];
+    for (let i = 0; i < tries * len; i++) { const t = document.createElement('div'); t.className = 'wd-tile'; board.appendChild(t); tiles.push(t); }
+    const status = document.createElement('div');
+    status.className = 'status';
+    const keys = {};
+    const kb = document.createElement('div');
+    kb.className = 'wd-kb';
+    ['QWERTYUIOP', 'ASDFGHJKL', '>ZXCVBNM<'].forEach(line => {
+      const r = document.createElement('div');
+      [...line].forEach(k => {
+        const b = document.createElement('button');
+        b.textContent = k === '>' ? 'enter' : k === '<' ? 'del' : k;
+        b.onclick = () => press(k === '>' ? 'Enter' : k === '<' ? 'Backspace' : k);
+        if (k !== '>' && k !== '<') keys[k] = b;
+        r.appendChild(b);
+      });
+      kb.appendChild(r);
+    });
+    function paint() { for (let i = 0; i < len; i++) tiles[row * len + i].textContent = cur[i] || ''; }
+    function press(k) {
+      if (done) return;
+      if (k === 'Backspace') cur = cur.slice(0, -1);
+      else if (k === 'Enter') {
+        if (cur.length < len) { status.textContent = 'not enough letters'; return; }
+        const res = Array(len).fill('no'), left = {};
+        for (let i = 0; i < len; i++) { if (cur[i] === word[i]) res[i] = 'yes'; else left[word[i]] = (left[word[i]] || 0) + 1; }
+        for (let i = 0; i < len; i++) if (res[i] !== 'yes' && left[cur[i]]) { res[i] = 'near'; left[cur[i]]--; }
+        const rank = { no: 0, near: 1, yes: 2 };
+        for (let i = 0; i < len; i++) {
+          tiles[row * len + i].classList.add(res[i]);
+          const b = keys[cur[i]];
+          if (b && (!b.dataset.s || rank[res[i]] > rank[b.dataset.s])) { b.classList.remove(b.dataset.s); b.dataset.s = res[i]; b.classList.add(res[i]); }
+        }
+        if (cur === word) { done = true; status.textContent = 'you got it!'; return; }
+        row++; cur = '';
+        if (row === tries) { done = true; status.textContent = 'the word was ' + word; return; }
+        status.textContent = '';
+        return;
+      } else if (/^[A-Z]$/i.test(k) && cur.length < len) cur += k.toUpperCase();
+      paint();
+    }
+    activeWordle = press;
+    el.append(board, status, kb);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (activeWordle && !e.metaKey && !e.ctrlKey && (e.key === 'Enter' || e.key === 'Backspace' || /^[a-z]$/i.test(e.key))) activeWordle(e.key);
+  });
+
+  function renderGift(g) {
+    const el = document.getElementById('content');
+    el.innerHTML = '';
+    activeWordle = null;
+    if (!g.type) return;
+    if (g.type === 'crossword') return renderCrossword(g, el);
+    if (g.type === 'wordle') return renderWordle(g, el);
+
+    if (g.type === 'photos') {
+      if (!g.images || !g.images.length) { el.textContent = '(photos coming soon)'; return; }
+      const big = document.createElement('img');
+      big.className = 'big';
+      const dl = button(g.images[0], 'download this photo', true);
+      const show = src => { big.src = src; dl.href = src; };
+      show(g.images[0]);
+      const strip = document.createElement('div');
+      strip.className = 'strip';
+      g.images.forEach(src => {
+        const t = document.createElement('img');
+        t.src = src;
+        t.onclick = () => show(src);
+        strip.appendChild(t);
+      });
+      el.append(big, strip, dl);
+      return;
+    }
+
+    if (!g.url) { el.textContent = '(coming soon)'; return; }
+
+    if (g.type === 'wikipedia') {
+      const title = decodeURIComponent(g.url.split('/wiki/')[1] || '');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.textContent = 'loading...';
+      el.append(card, button(g.url, 'read the whole thing'));
+      fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title))
+        .then(r => r.json())
+        .then(d => {
+          card.innerHTML = '';
+          if (d.thumbnail) {
+            const img = document.createElement('img');
+            img.src = d.thumbnail.source;
+            card.appendChild(img);
+          }
+          const t = document.createElement('div');
+          t.className = 'title';
+          t.textContent = d.title;
+          const p = document.createElement('p');
+          p.textContent = d.extract;
+          card.append(t, p);
+        })
+        .catch(() => { card.textContent = title.replace(/_/g, ' '); });
+      return;
+    }
+
+    if (g.type === 'spotify') {
+      const card = document.createElement('div');
+      card.className = 'spotify-card';
+      card.textContent = 'loading...';
+      el.append(card, button(g.url, 'listen on spotify'));
+      fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(g.url.split('?')[0]))
+        .then(r => r.json())
+        .then(d => {
+          card.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = d.thumbnail_url;
+          const t = document.createElement('div');
+          t.textContent = d.title;
+          card.append(img, t);
+        })
+        .catch(() => { card.textContent = 'spotify playlist'; });
+      return;
+    }
+
+    const embed = g.type === 'youtube' ? youtubeEmbed(g.url) : null;
+    if (embed) {
+      const f = document.createElement('iframe');
+      f.src = embed;
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.allowFullscreen = true;
+      f.className = g.type;
+      el.append(f, button(g.url, g.type === 'spotify' ? 'open in spotify' : 'open on youtube'));
+      return;
+    }
+
+    if (g.image) {
+      const img = document.createElement('img');
+      img.className = 'big';
+      img.src = g.image;
+      el.appendChild(img);
+    }
+    el.appendChild(button(g.url, 'open'));
+  }
+  const overlay = document.getElementById('overlay');
+  function close() {
+    overlay.classList.remove('open');
+    document.getElementById('content').innerHTML = '';
+    activeWordle = null;
+  }
+  const popup = document.getElementById('popup');
+  document.querySelectorAll('.box').forEach(box => {
+    box.addEventListener('click', () => {
+      popup.style.background = box.style.background;
+      document.getElementById('num').textContent = box.textContent;
+      const g = gifts[box.textContent];
+      document.getElementById('msg').textContent = g.type ? g.name : 'open gift ' + box.textContent;
+      popup.classList.toggle('rich', !!g.type);
+      popup.scrollTop = 0;
+      renderGift(g);
+      overlay.classList.add('open');
+    });
+  });
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close();
+  });
+</script>
+</body>
+</html>

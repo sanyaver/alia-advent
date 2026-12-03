@@ -29,7 +29,6 @@
     font-size: 10vmin;
     cursor: pointer;
   }
-  .box.opened { opacity: 0.45; }
   .overlay {
     display: none;
     position: fixed;
@@ -364,16 +363,8 @@
   }
   const popup = document.getElementById('popup');
   const views = {};
-  let opened = [];
-  try { opened = JSON.parse(localStorage.getItem('advent-opened')) || []; } catch (e) {}
   document.querySelectorAll('.box').forEach(box => {
-    if (opened.includes(box.textContent)) box.classList.add('opened');
     box.addEventListener('click', () => {
-      box.classList.add('opened');
-      if (!opened.includes(box.textContent)) {
-        opened.push(box.textContent);
-        try { localStorage.setItem('advent-opened', JSON.stringify(opened)); } catch (e) {}
-      }
       popup.style.background = box.style.background;
       document.getElementById('num').textContent = box.textContent;
       const g = gifts[box.textContent];

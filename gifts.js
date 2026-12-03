@@ -15,10 +15,15 @@ const gifts = {
   11: { name: 'stickers' },
   12: {
     name: 'custom mini crossword', type: 'crossword',
-    // TEST puzzle — replace with the real one. Rows of letters, # = black square.
-    grid: ['CATS', 'AREA', 'REAL', 'TALE'],
-    across: { 1: 'Purring pets', 5: 'Square footage', 6: 'Genuine', 7: 'Story' },
-    down: { 1: 'Shopping wagon', 2: 'Region', 3: 'Blue-green', 4: 'Discount event' },
+    // Rows of letters, # = black square. Clue numbers go left to right, top to bottom.
+    grid: [
+      'KISS#HOMO',
+      '###P###U#',
+      '###I###N#',
+      '###T###A#',
+    ],
+    across: { 1: '(clue for KISS)', 3: 'Cinco de ___ (from Adults)' },
+    down: { 2: 'The card game', 4: '(clue for MUNA)' },
   },
   13: { name: 'vanilla chai scone' },
   14: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Jack_Baker_and_Michael_McConnell', image: 'photos/baker-mcconnell.png' },

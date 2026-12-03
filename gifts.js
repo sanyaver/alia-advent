@@ -20,7 +20,6 @@ const gifts = {
     down: { 1: 'Shopping wagon', 2: 'Region', 3: 'Blue-green', 4: 'Discount event' },
   },
   15: { name: 'smiski ornament' },
-  // TODO: spotify day — its box color (16, lime #E9F04A) clashes with the white button/popup; pick a color that looks good with it
   16: { name: 'spotify mini playlist', type: 'spotify', url: 'https://open.spotify.com/playlist/0dFBUoKB2tDLUXprn94zXy?si=ba07984b79994ef1' },
   17: { name: 'candle' },
   18: { name: 'youtube video', type: 'youtube', url: 'https://www.youtube.com/watch?v=O_9uJwF1410' }, // TEST link

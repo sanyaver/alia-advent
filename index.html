@@ -57,6 +57,7 @@
     justify-content: safe center;
   }
   .popup.rich { gap: 1.5vmin; }
+  .msg:empty { display: none; }
   .popup.rich .num { font-size: 8vmin; }
   .popup.rich .msg { font-size: 4vmin; }
   .popup .num { font-size: 14vmin; }
@@ -378,7 +379,7 @@
       popup.style.background = box.style.background;
       document.getElementById('num').textContent = box.textContent;
       const g = gifts[box.textContent];
-      document.getElementById('msg').textContent = g.type ? g.name : 'open gift ' + box.textContent;
+      document.getElementById('msg').textContent = g.type ? '' : 'open gift ' + box.textContent;
       popup.classList.toggle('rich', !!g.type);
       popup.scrollTop = 0;
       // keep each day's popup as it was while the page stays open

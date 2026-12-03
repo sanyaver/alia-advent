@@ -100,7 +100,7 @@
   <div class="box" style="background:#BFE0F0">13</div>
   <div class="box" style="background:#F26A2E">14</div>
   <div class="box" style="background:#9ED9CF">15</div>
-  <div class="box" style="background:#4FB477">16</div>
+  <div class="box" style="background:#F2B825">16</div>
   <div class="box" style="background:#E2D4F7">17</div>
   <div class="box" style="background:#F295E5">18</div>
   <div class="box" style="background:#6FA8DC">19</div>
@@ -366,8 +366,6 @@
   const popup = document.getElementById('popup');
   // label today's box (December 11–25)
   let now = new Date();
-  // preview: on your own computer (localhost) pretend it's December 18
-  if (location.hostname === 'localhost') now = new Date(now.getFullYear(), 11, 18);
   if (now.getMonth() === 11) {
     document.querySelectorAll('.box').forEach(box => {
       if (box.textContent === String(now.getDate())) box.classList.add('today');

@@ -7,7 +7,6 @@
 //               shows them as a grid, click one to see it big, each can be downloaded
 //   crossword -> playable mini crossword in the popup
 //   wordle   -> playable wordle in the popup
-//   movie    -> poster, title, star rating and your review, with a letterboxd button
 //   link     -> a card with an optional preview image (image: 'photos/x.jpg')
 const gifts = {
   11: { name: 'stickers' },
@@ -27,13 +26,7 @@ const gifts = {
   19: { name: 'monchichi' },
   20: { name: 'custom wordle', type: 'wordle', word: 'HEART' }, // TEST word — replace with the real one (5 letters)
   21: { name: 'photo booth frame' },
-  22: {
-    name: 'movie review', type: 'movie', // TEST — swap for the real movie
-    title: 'Test Movie', year: 2024, stars: 4.5,
-    poster: 'photos/test-poster.svg',
-    review: 'a short review goes here. why this movie, why you thought of her, a favorite scene.',
-    url: 'https://letterboxd.com/',
-  },
+  22: { name: 'music video', type: 'youtube', url: 'https://www.youtube.com/watch?v=O_9uJwF1410' },
   23: { name: 'mini photo album', type: 'photos', images: ['photos/test-1.svg', 'photos/test-2.svg', 'photos/test-3.svg', 'photos/test-4.svg', 'photos/test-5.svg'] }, // TEST photos — swap for real ones
   24: { name: 'love letter' },
   25: { name: 'book' },

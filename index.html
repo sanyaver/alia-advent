@@ -365,7 +365,9 @@
   }
   const popup = document.getElementById('popup');
   // label today's box (December 11–25)
-  const now = new Date();
+  let now = new Date();
+  // preview: on your own computer (localhost) pretend it's December 18
+  if (location.hostname === 'localhost') now = new Date(now.getFullYear(), 11, 18);
   if (now.getMonth() === 11) {
     document.querySelectorAll('.box').forEach(box => {
       if (box.textContent === String(now.getDate())) box.classList.add('today');

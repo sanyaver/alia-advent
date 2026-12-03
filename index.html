@@ -258,7 +258,7 @@
       } else if (/^[A-Z]$/i.test(k) && cur.length < len) cur += k.toUpperCase();
       paint();
     }
-    activeWordle = press;
+    el._press = press;
     el.append(board, status, kb);
   }
 
@@ -266,10 +266,7 @@
     if (activeWordle && !e.metaKey && !e.ctrlKey && (e.key === 'Enter' || e.key === 'Backspace' || /^[a-z]$/i.test(e.key))) activeWordle(e.key);
   });
 
-  function renderGift(g) {
-    const el = document.getElementById('content');
-    el.innerHTML = '';
-    activeWordle = null;
+  function renderGift(g, el) {
     if (!g.type) return;
     if (g.type === 'crossword') return renderCrossword(g, el);
     if (g.type === 'wordle') return renderWordle(g, el);
@@ -362,10 +359,11 @@
   const overlay = document.getElementById('overlay');
   function close() {
     overlay.classList.remove('open');
-    document.getElementById('content').innerHTML = '';
+    document.getElementById('content').replaceChildren();
     activeWordle = null;
   }
   const popup = document.getElementById('popup');
+  const views = {};
   let opened = [];
   try { opened = JSON.parse(localStorage.getItem('advent-opened')) || []; } catch (e) {}
   document.querySelectorAll('.box').forEach(box => {
@@ -382,7 +380,16 @@
       document.getElementById('msg').textContent = g.type ? g.name : 'open gift ' + box.textContent;
       popup.classList.toggle('rich', !!g.type);
       popup.scrollTop = 0;
-      renderGift(g);
+      // keep each day's popup as it was while the page stays open
+      let view = views[box.textContent];
+      if (!view) {
+        view = document.createElement('div');
+        view.className = 'content';
+        renderGift(g, view);
+        views[box.textContent] = view;
+      }
+      document.getElementById('content').replaceChildren(view);
+      activeWordle = view._press || null;
       overlay.classList.add('open');
     });
   });

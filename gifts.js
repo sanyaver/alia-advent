@@ -3,6 +3,7 @@
 //   spotify  -> shows the playlist cover and name, with a listen button
 //   youtube  -> video plays right in the popup
 //   wikipedia -> shows the article's picture, title and summary
+//               (add #Section to the link to show that section instead)
 //   photos   -> put pictures in the photos folder and list them in images;
 //               shows them as a grid, click one to see it big, each can be downloaded
 //   crossword -> playable mini crossword in the popup
@@ -11,7 +12,7 @@
 //   link     -> a card with an optional preview image (image: 'photos/x.jpg')
 const gifts = {
   11: { name: 'stickers' },
-  12: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Axolotl' }, // TEST link
+  12: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Our_House_(Crosby,_Stills,_Nash_%26_Young_song)#Origins' },
   13: { name: 'vanilla chai scone' },
   14: {
     name: 'custom mini crossword', type: 'crossword',

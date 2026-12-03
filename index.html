@@ -94,7 +94,7 @@
   .content .card .stars { color: #00a000; }
   .content .card .heart svg { width: 0.7em; height: 0.8em; fill: #FF8000; vertical-align: -0.05em; margin-left: 0.2em; }
   .content .card .review { display: block; color: #000; text-decoration: none; border-top: 1px solid #ddd; margin-top: 1.5vmin; padding-top: 1.5vmin; }
-  .content .card .review .who { font-size: 2.6vmin; }
+  .content .card .who { font-size: 2.6vmin; margin-top: 1vmin; }
   .content .card p { font-weight: normal; font-size: 2.5vmin; margin: 1vmin 0 0; }
 </style>
 </head>
@@ -333,26 +333,38 @@
     }
 
     if (g.type === 'wikipedia') {
-      const title = decodeURIComponent(g.url.split('/wiki/')[1] || '');
+      const [path, hash] = g.url.split('#');
+      const title = decodeURIComponent(path.split('/wiki/')[1] || '');
+      const section = hash ? decodeURIComponent(hash).replace(/_/g, ' ') : '';
       const card = document.createElement('div');
       card.className = 'card';
       card.textContent = 'loading...';
       el.append(card, button(g.url, 'read the whole thing'));
-      fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title))
+      const api = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1' +
+        '&prop=extracts|pageimages&explaintext=1&pithumbsize=400&titles=' + encodeURIComponent(title);
+      fetch(api)
         .then(r => r.json())
         .then(d => {
+          const pg = Object.values(d.query.pages)[0];
+          let text = pg.extract || '';
+          let heading = '';
+          const m = section && text.match(new RegExp('\\n==+ *' + section.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' *==+\\n([\\s\\S]*?)(?=\\n==[^=]|$)'));
+          if (m) { heading = section; text = m[1].replace(/\n==+ *([^=]+?) *==+\n/g, '\n$1\n'); }
+          else text = text.split('\n==')[0];
           card.innerHTML = '';
-          if (d.thumbnail) {
+          if (pg.thumbnail) {
             const img = document.createElement('img');
-            img.src = d.thumbnail.source;
+            img.src = pg.thumbnail.source;
             card.appendChild(img);
           }
+          const info = document.createElement('div');
           const t = document.createElement('div');
           t.className = 'title';
-          t.textContent = d.title;
-          const p = document.createElement('p');
-          p.textContent = d.extract;
-          card.append(t, p);
+          t.textContent = pg.title;
+          info.appendChild(t);
+          if (heading) { const s = document.createElement('div'); s.className = 'who'; s.textContent = heading; info.appendChild(s); }
+          text.trim().split(/\n+/).forEach(par => { const p = document.createElement('p'); p.textContent = par; info.appendChild(p); });
+          card.appendChild(info);
         })
         .catch(() => { card.textContent = title.replace(/_/g, ' '); });
       return;

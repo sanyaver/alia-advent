@@ -13,7 +13,7 @@
 //   link     -> a card with an optional preview image (image: 'photos/x.jpg')
 const gifts = {
   11: { name: 'stickers' },
-  12: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Our_House_(Crosby,_Stills,_Nash_%26_Young_song)#Origins', image: 'photos/deja-vu.png' },
+  12: { name: 'a cool wikipedia page', type: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Axolotl' }, // TEST link
   13: { name: 'vanilla chai scone' },
   14: {
     name: 'custom mini crossword', type: 'crossword',

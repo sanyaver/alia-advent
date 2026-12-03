@@ -287,7 +287,7 @@
     hidden.addEventListener('input', () => { hidden.value = ''; });
 
     cur = order[0].cells[0]; dir = order[0].dir;
-    left.append(bar, board, hidden);
+    left.append(board, hidden);
     wrap.append(left, clues);
     el.append(wrap, status);
     paint();
